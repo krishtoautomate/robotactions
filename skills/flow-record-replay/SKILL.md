@@ -49,6 +49,22 @@ by `flow_recording_start` as your reference frame. This is *not* the same space 
 one `device_tap` uses. Get the point from `device_page_source` / `ios_page_source` on
 the current screen, and sanity-check it against `windowSize` before recording the step.
 
+### How a step finds its element
+
+Each recorded or imported step is found again on every run, including right after a tap.
+Write steps so they survive that:
+
+- Give several selectors per step, strongest first: id or name, then a text field's
+  placeholder, then label or visible text with its type.
+- Never identify an element by its current value or by text typed into it, and do not count
+  on a field's label, value or type staying the same after a tap or while typing.
+- iOS recordings keep a snapshot of the whole element and its page, and replay scores it
+  against the live screen. It acts only on a clear winner; on a tie or a weak match the step
+  fails and lists which attributes matched and which did not. The step report says which
+  attributes decided it.
+- A step that was found only by a field's old value shows a "fragile locator" warning:
+  re-record it or give it a name or placeholder.
+
 ### Assert — this is what makes it a test
 
 ```

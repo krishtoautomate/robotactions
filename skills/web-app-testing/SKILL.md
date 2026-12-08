@@ -95,6 +95,13 @@ element after a re-extraction. Resolution also requires the node to still be con
 which catches elements detached by a soft SPA navigation; a hard reload discards the
 store entirely. The store keeps 2000 refs per page, evicting oldest first.
 
+## Name elements by what stays the same
+
+A form field's value is what you typed, so it never names the field. Prefer a ref, an id,
+a label with its role, or the placeholder; give a saved test several selectors, strongest
+first, and never identify an element by its current value or typed text. A selector that
+matches more than one element is not used until something says which one is meant.
+
 ## Clicking is verified, not fire-and-forget
 
 `webpage_click` scrolls the element into view, waits for it to stop moving, and checks
