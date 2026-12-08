@@ -104,6 +104,26 @@ concluding it is absent. Pass `search:` to `device_page_source` to grep the dump
 case-insensitively across text, content-desc, class, and resource-id — the fastest way
 to answer "is this on screen at all?".
 
+## Rule 4 — name an element by what stays the same
+
+A field changes when you touch it. On iOS its value moves from the placeholder to what you
+typed, its label can change on focus, and iOS can swap its type (Safari's address bar is a
+Button at rest and a TextField after a tap, in a new place). A test that found it by one of
+those breaks on the second run.
+
+- Give **several selectors per step, strongest first**: id or accessibility name, then the
+  placeholder of a text field, then its label or visible text together with its type.
+- **Never identify an element by its current value or by text you typed into it.** Use
+  value only to *check* a field's content.
+- Do not count on a field's label, value or type staying the same after a tap or while
+  typing. Tap the field, then act on the field you can see now.
+- A recorded iOS step is re-found at replay from a saved snapshot of the whole element
+  (name, placeholder, label, type, where it sits, the text beside it), checked against the
+  page it was recorded on. It acts only on a clear winner and otherwise fails saying what
+  matched and what did not, so a failure names the attribute to fix.
+- `ios_locators_for` and `device_locators_for` return locators strongest first; put more
+  than one of them in the step.
+
 ## Installing the app under test
 
 ```
