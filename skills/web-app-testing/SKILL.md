@@ -138,12 +138,17 @@ webpage_type(udid, ref|selector, text, clear: true)
 - **iOS** taps the field and types on the device keyboard — real trusted keystrokes
   (`keydown`, `keypress`, `beforeinput`, `input`). Use this for anything that reacts to
   typing rather than just reading `.value`.
+- **Android** does the same for plain ASCII text (letters, digits, US-layout punctuation),
+  typing on a virtual hardware keyboard. The on-screen keyboard is hidden only while the
+  field is typed into. Text with any other character falls back, and `fallbackReason`
+  says why (for example `non-ascii-text`).
 - **Otherwise** the value is set through the native `HTMLInputElement` value setter, so
   React and Vue controlled inputs register the change, then bubbling `input` and
   `change` are dispatched (`isTrusted: false`).
 
 `via` reports `"nativeKeyboard"` or `"jsValue"`. Default appends to the existing value —
-pass `clear: true` to replace.
+pass `clear: true` to replace. Pass `require: "native"` on either platform to get an error
+instead of a silent fallback, for fields that only react to real keystrokes.
 
 ```
 webpage_press_key(udid, key)     Enter Tab Escape Arrow* Backspace
@@ -246,7 +251,11 @@ a poll and a read:
 ```
 ios_safari_evaluate(udid, expression: "…",
                     waitForSelector: "#menu", waitTimeoutMs: 5000, waitMs: 200)
+android_devtools_evaluate(udid, expression: "…",
+                    waitForSelector: "#menu", waitTimeoutMs: 5000, waitMs: 200)
 ```
+
+On Android an awaited promise must settle within `timeoutMs` (default 5000, max 30000).
 
 Frameworks paint a frame or two after the click that triggers them, so an evaluate fired
 immediately reads the DOM before the menu, overlay or row exists. A selector that never
