@@ -90,6 +90,16 @@ precision — Android: `text`, `content-desc`, `resource-id`; iOS: `label`, `val
 **Put an assertion after every state change**, not just at the end. A recording that
 only asserts the final screen cannot tell you *where* it went wrong three months later.
 
+### Use a built-in step before a script
+
+Before you write a `runScript` step, check the step types: the `flow_import` tool
+description lists them all. Waits, checks, loops, network waits and API calls are already
+steps, and a built-in step reports what it looked for and what it found, where a script
+only says it failed.
+
+A game drawn on a canvas has its own steps (`tapGameObject`, `readGameValue`,
+`waitForGameEvent`). See the [game-testing](../game-testing/SKILL.md) skill.
+
 ### Fix a mis-recorded step
 
 Before saving, replace it in place rather than deleting and re-recording:

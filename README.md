@@ -148,6 +148,7 @@ Claude Code users can install it as a plugin instead, which also registers the M
 | [network-mocking](skills/network-mocking/SKILL.md) | Mocking and capturing traffic — native app requests as well as web |
 | [framework-integration](skills/framework-integration/SKILL.md) | Using the tools with an existing Appium/Selenium/Playwright suite |
 | [flow-record-replay](skills/flow-record-replay/SKILL.md) | Recording replayable regression tests with assertions |
+| [game-testing](skills/game-testing/SKILL.md) | Codeless tests for browser games on real phones |
 
 Not a Claude Code user? Each skill is a plain folder with a `SKILL.md` — copy what you
 want. [`skills.json`](skills.json) is a machine-readable index.

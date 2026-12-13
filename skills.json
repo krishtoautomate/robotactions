@@ -197,6 +197,28 @@
         "test_suite_run"
       ],
       "skillUrl": "https://github.com/krishtoautomate/robotactions/blob/main/skills/flow-record-replay/SKILL.md"
+    },
+    {
+      "name": "game-testing",
+      "title": "Game testing",
+      "description": "Codeless testing of browser games on real phones \u2014 list the objects of a game drawn on a canvas, tap them by name or tag, read a game value or wait for a game event to prove the outcome, and save it all as a replayable test.",
+      "path": "skills/game-testing",
+      "tags": [
+        "games",
+        "web",
+        "canvas",
+        "playcanvas"
+      ],
+      "primaryTools": [
+        "webpage_game_objects",
+        "flow_import",
+        "flow_update",
+        "flow_export",
+        "flow_recording_replay",
+        "flow_replay_summary",
+        "flow_replay_step"
+      ],
+      "skillUrl": "https://github.com/krishtoautomate/robotactions/blob/main/skills/game-testing/SKILL.md"
     }
   ],
   "directory": "https://skills.sh/krishtoautomate/robotactions"
