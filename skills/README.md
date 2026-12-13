@@ -21,7 +21,7 @@ npx skills add https://robotactions.com
 
 Served from our own domain via [RFC 8615](https://www.rfc-editor.org/rfc/rfc8615)
 discovery. Run it without flags and it asks **which skills and which agents** you want —
-you are not signing up for all eight.
+you are not signing up for all nine.
 
 Prefer to choose from the command line:
 
@@ -86,6 +86,7 @@ repo root. Each skill also renders as a page at
 | [**network-mocking**](network-mocking/SKILL.md) | Capture and mock traffic for native app requests as well as web pages — error, empty, offline and slow-network states without a broken backend. |
 | [**framework-integration**](framework-integration/SKILL.md) | Use the MCP tools alongside an existing Appium, Selenium, Playwright or WebdriverIO suite: lift stable locators into page objects, emit tests in their framework, run the suite on the grid. |
 | [**flow-record-replay**](flow-record-replay/SKILL.md) | Record a walkthrough as a replayable regression test with assertions, build reusable components, replay across devices, diagnose failures step by step. |
+| [**game-testing**](game-testing/SKILL.md) | Test browser games drawn on a canvas on real phones, with no code: tap game objects by name or tag, prove the outcome with a game value or event, and read why a game step failed. |
 
 Install any one of them on its own:
 
