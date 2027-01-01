@@ -54,6 +54,12 @@
         "native-apps"
       ],
       "primaryTools": [
+        "screen_elements",
+        "device_batch",
+        "ios_batch",
+        "device_open_link",
+        "ios_open_link",
+        "device_send_intent",
         "device_tap_by_text",
         "device_type",
         "device_wait_for_element",

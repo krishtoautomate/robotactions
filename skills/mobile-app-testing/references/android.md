@@ -10,6 +10,7 @@ There is one space that matters: **tap-coord space**. Everything below is alread
 | Source | In tap space? |
 |---|---|
 | `device_page_source` bounds `[L,T][R,B]` | Yes — tap the center |
+| `tap` from `screen_elements` | Yes |
 | Labeled elements bundled with `device_screenshot` | Yes |
 | `device_find_element` / `device_wait_for_element` return values | Yes |
 | `device_scroll_to_element` return value | Yes |
@@ -29,6 +30,7 @@ them from the footer every time, never hardcode.
 ## Finding elements
 
 ```
+screen_elements(udid, kinds)                     START HERE: small tree with tap points
 device_page_source(udid, search: "checkout")     grep the whole dump, case-insensitive,
                                                   across text/content-desc/class/id
 device_page_source(udid, format: "description")  compact readable list instead of XML
@@ -55,6 +57,8 @@ device_drag_drop(udid, ...)
 device_scroll(udid, direction: up|down|left|right, amount: 0.0–1.0)
 device_type(udid, text, clearFirst, pressKey, method)
 device_clear_text(udid)
+device_batch(udid, steps, stopOnError)   a known sequence in one call, up to 50 steps, 60 s
+                            tap type wait_for scroll_to set_switch swipe key wait
 device_key(udid, keycode)   HOME BACK ENTER VOLUME_UP VOLUME_DOWN POWER
                             APP_SWITCH ESCAPE DELETE TAB SEARCH MENU, or a number
 ```
@@ -93,6 +97,8 @@ app_install(udid, appId)
 app_delete(...)
 device_list_apps(udid, userOnly)
 device_launch_app(udid, packageName)    package name OR display name substring
+device_open_link(udid, url, packageName)   deep link straight to a screen
+device_send_intent(udid, action | packageName + activity, data, extras, ...)
 device_terminate_app(udid, packageName)
 device_uninstall_app(udid, packageName)
 device_clear_app_data(udid, packageName)   clean first-run state

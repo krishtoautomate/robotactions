@@ -133,6 +133,18 @@ If `device_list` returns an empty array on a paid tenant, no devices are provisi
 yet — that is an account question, not a config bug. On the `test` tenant, devices are
 shared and may all be busy; retry shortly.
 
+## Finding more tools
+
+Your agent may start with only the core tools for driving a phone and its browser. Several
+hundred more exist: crashes, performance, network mocks, files, accessibility, saved tests,
+test management, Apple TV. If a tool named in a skill is not in your list, search for it:
+
+```
+tools_search(query: "crash logs")      adds the matching tools to your list
+tools_search()                         lists the tool groups
+tools_search(group: "network")         shows and adds every tool of one group
+```
+
 ## Device holds and the parallel limit
 
 There is no "reserve" call. **Your first tool call against a udid takes a hold on it**,
@@ -176,4 +188,5 @@ path. A crashed run that never releases burns a slot until the idle timer expire
 | 401 on every call | Token rotated, or `Bearer ` prefix missing | Mint a new token; check the header is `Authorization: Bearer <token>` |
 | 404 on the endpoint | Wrong tenant subdomain | Confirm it matches your portal URL |
 | Claude Desktop: "not valid MCP server configurations" | It cannot take a URL-shaped entry | Use the `mcp-remote` stdio config above |
+| A tool named in a skill is missing, others work | Only the core tools are loaded | `tools_search` with a few words |
 | `device_list` works, device calls hang | Device is held by another session | Pick a different udid from the list |
