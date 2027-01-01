@@ -17,7 +17,7 @@ comes from three things: **tapping the wrong pixel**, **typing before focus land
 1. device_list                       pick a udid, note os (Android vs iOS)
 2. (iOS only) ios_start_session      ~10–30s, required before any iOS control
 3. launch the app
-4. OBSERVE  → screenshot / page source. Never act on an unobserved screen.
+4. OBSERVE  → screen_elements. Never act on an unobserved screen.
 5. LOCATE   → resolve a real element. Never eyeball a coordinate.
 6. ACT      → tap / type / swipe. Sequentially.
 7. WAIT     → wait for the next screen's element, not for a duration.
@@ -27,7 +27,29 @@ comes from three things: **tapping the wrong pixel**, **typing before focus land
 ```
 
 Steps 4–7 are one indivisible cycle. Skipping OBSERVE to save a call is how a run ends
-up tapping a stale screen and reporting a false pass.
+up tapping a stale screen and reporting a false pass. The exception is a sequence you already
+know: send it as one batch (see *Known sequence* below).
+
+## Read the screen with `screen_elements`
+
+```
+screen_elements(udid)                            Android and iOS, apps and browsers
+screen_elements(udid, kinds: ["interactive"])    only what you can act on
+```
+
+It returns a small JSON tree of what is on screen: buttons, texts, inputs, switches and
+scrollable areas. It is faster and far smaller than a page source or a screenshot, so read
+the screen with it first.
+
+- `tap` is a point that goes straight into `device_tap` (Android) or `ios_tap` (iOS). No scaling.
+- `id` is the stable identifier to use in a test.
+- `dialog` means a permission prompt or an alert is up, and only the dialog is listed. Answer
+  it first.
+- `offscreen` names what a scroll would reach. `covered` means something is on top of it.
+- Password values are never returned.
+
+Take a screenshot to judge how something looks, or for what has no name: pictures, colours, a
+game. Use the page source when you need the full hierarchy or a text search.
 
 ## Rule 1 — never invent a coordinate
 
@@ -39,15 +61,15 @@ bounds already in tap-coordinate space. Prefer, in order:
 1. `device_tap_by_text(udid, text | contentDesc | resourceId)` — no coordinates at all.
    It ranks candidates so a Button or EditText beats a passive TextView, and auto-scrolls
    to find an off-screen target. **This is the default choice.**
-2. Bounds from the screenshot's labeled elements or `device_page_source`
+2. `tap` from `screen_elements`, straight into `device_tap`.
+3. Bounds from the screenshot's labeled elements or `device_page_source`
    (`[L,T][R,B]` → tap the center, `((L+R)/2, (T+B)/2)`). Pixel-exact, no scaling.
-3. Only if the target is invisible to the accessibility tree (image-only icon, custom
+4. Only if the target is invisible to the accessibility tree (image-only icon, custom
    canvas): estimate from the image — and then you **must** scale, see below.
 
 **iOS.** Prefer `ios_tap_by_label(udid, label)`. It works even on zero-area elements
-and needs no coordinate math. Fall back to `ios_find_element` → returns a center point,
-then `ios_tap`. Coordinates must come from `ios_page_source`, never from looking at a
-screenshot.
+and needs no coordinate math. Fall back to `tap` from `screen_elements`, or to the center
+point from `ios_find_element`, then `ios_tap`. Never read coordinates off a screenshot.
 
 ### The Android scaling trap
 
@@ -87,6 +109,52 @@ device_type(udid, text: "qa@example.com")    ← then this
   `@`, `.`, and `_` under the `ime` and `shell` methods, which quietly corrupts every
   email and URL you type. Non-ASCII (CJK, emoji) auto-falls back on its own.
 
+## Known sequence — send it as one batch
+
+When you already know the steps, such as a login form, send them in one call. It is much
+faster than one call per step, and no screenshot is needed in between.
+
+```
+device_batch(udid, steps: [
+  { action: "tap", text: "Email" },
+  { action: "type", text: "qa@example.com" },
+  { action: "tap", text: "Password" },
+  { action: "type", text: "<password>" },
+  { action: "tap", text: "Sign in" },
+  { action: "wait_for", text: "Home" }
+])
+```
+
+iOS has `ios_batch` with the same idea: name elements by `label`, `name` or `text`. To press
+Return, add `{ action: "key", usages: [40] }` after the `type` step. `ios_batch` needs direct
+input; `ios_hid_status` says whether the device has it.
+
+- Steps run in order, so a `tap` followed by a `type` is safe here.
+- **End with a `wait_for` that names something only the next screen has.** That result is your
+  proof that the sequence worked.
+- Name elements instead of giving coordinates for a screen you have not seen yet.
+- A failed step stops the batch. The reply says why, and which step to resend from.
+- For a web page in the phone's browser, use the `webpage_*` tools instead.
+
+## Go straight to a screen — deep links and intents
+
+Do not tap through five menus to reach the screen under test. Open it:
+
+```
+device_open_link(udid, url: "myapp://order/42", packageName: "com.acme.app")     Android
+ios_open_link(udid, url: "myapp://order/42", bundleId: "com.acme.app")           iOS 17+
+ios_open_link(udid, page: "wifi")                                                an iOS Settings page
+device_send_intent(udid, action: "android.settings.WIFI_SETTINGS")               an Android Settings page
+device_send_intent(udid, packageName: "com.acme.app", activity: ".OrderActivity",
+                   extras: [{ key: "order_id", type: "int", value: 42 }])
+```
+
+Pass `packageName` or `bundleId` so the link reaches the app under test and not a browser or a
+list of apps. On iOS, a custom scheme or a universal link needs the `bundleId`. Then confirm the
+screen with `screen_elements` before you act on it.
+
+A deep link skips the navigation. If the navigation is what you are testing, tap through it.
+
 ## Rule 3 — wait for elements, never for time
 
 ```
@@ -96,7 +164,8 @@ device_wait_for_element(udid, text: "Order confirmed", timeout: 15000)
 Polls until it appears and returns coordinates ready to tap. A fixed pause is either
 slower than it needs to be or flaky on a slow build — usually both across a device pool.
 
-On iOS: `ios_scroll_to_element` / `ios_find_element` serve the same role.
+On iOS: `ios_wait_for_element(udid, label: "Order confirmed")`. Use `ios_scroll_to_element` to
+bring an element into view.
 
 If an element is not in `device_page_source`, it may simply be scrolled off-screen —
 Android only dumps rendered nodes. Use `device_scroll_to_element` to bring it in before
@@ -143,7 +212,7 @@ Already installed? `device_list_apps` / `ios_list_apps` to find the identifier, 
 
 An assertion reads the device, not your expectation of it.
 
-- Text on screen → `device_page_source(udid, search: "Order #")` or
+- Text on screen → `screen_elements(udid, kinds: ["text"])`, `device_page_source(udid, search: "Order #")` or
   `device_find_element`; iOS → `ios_find_element` / `ios_page_source`.
 - Correct app in foreground → `device_current_app` / `ios_active_app`.
 - Something must be **absent** → search page source and confirm no match. Do not infer

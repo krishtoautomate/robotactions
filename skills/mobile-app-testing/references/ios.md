@@ -32,7 +32,11 @@ versions and returns "no HID available" — check before designing a flow around
 screen. That lets you pass `pixelInScreenshot ÷ screenshotSize` directly, with no
 point-guessing or scale math.
 
-## Finding elements — page source is the source of truth
+## Finding elements
+
+Start with `screen_elements(udid)`: a small tree of what is on screen, each element with a `tap`
+point for `ios_tap`. Use the page source for the full hierarchy, a text search or off-screen
+elements.
 
 ```
 ios_page_source(udid)                        default "description" format:
@@ -49,7 +53,7 @@ ios_page_source(udid, format: "xml")         full hierarchy
 Elements with zero-size bounds are flagged **`[zero-area]`** — bottom-tab labels are the
 classic case. They cannot be tapped by coordinate at all. Use `ios_tap_by_label`.
 
-Never read coordinates off a screenshot image. Page source is authoritative.
+Never read coordinates off a screenshot image. Use `screen_elements` or the page source.
 
 ## Interacting — label first
 
@@ -59,10 +63,12 @@ ios_tap_by_label(udid, label, autoScroll)   PREFERRED. One call: find + tap.
                                             Auto-scrolls off-screen targets.
                                             On no match, returns similar labels.
 ios_find_element(udid, label, type, strategy)   → center, bounds, matched strategy
-ios_tap(udid, x, y, duration)               fallback, coords from page source only
+ios_tap(udid, x, y, duration)               fallback, coords from screen_elements or page source
 ios_long_press(udid, x, y, ...)
 ios_swipe(udid, x1, y1, x2, y2, duration)
 ios_scroll_to_element(udid, label, direction)
+ios_wait_for_element(udid, label, timeout)  instead of a fixed pause
+ios_batch(udid, steps, stopOnError)         a known sequence in one call, direct input only
 ios_pinch(udid, ...)
 ios_drag_drop(udid, ...) / ios_gesture_path(udid, ...)
 ```
@@ -98,6 +104,8 @@ ios_install_app(udid, ...)
 ios_list_apps(udid)
 ios_launch_app(udid, bundleId)
 ios_launch_app_in_language(udid, bundleId, ...)
+ios_open_link(udid, url, bundleId)    deep link straight to a screen (iOS 17+)
+ios_open_link(udid, page: "wifi")     a Settings page by name
 ios_terminate_app(udid, bundleId) / ios_kill_app(udid, ...)
 ios_uninstall_app(udid, bundleId)
 ios_active_app(udid)                  what is in the foreground

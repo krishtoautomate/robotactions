@@ -130,17 +130,27 @@ ios_orientation(udid, ...)
 
 ### Dark mode
 
-There is **no dedicated tool** for this. On Android, drive it through the shell:
+iOS has a tool for it. On Android, drive it through the shell:
 
 ```
+ios_appearance(udid, style: "dark")           "light" or "dark"; omit style to read it
 device_shell(udid, "cmd uimode night yes")    dark
 device_shell(udid, "cmd uimode night no")     light
 device_shell(udid, "cmd uimode night auto")
 ```
 
-Read the screen afterwards to confirm it applied — some skins override it. There is
-currently no equivalent path for iOS appearance; switch it by hand in Settings, or test
-dark mode on Android.
+On Android, look at the screen afterwards to confirm it applied: some skins override it.
+Releasing an iOS device does not put the appearance back, so set it back yourself.
+
+### Text size
+
+```
+device_set_text_size(udid, preset: "largest")     small | default | large | largest
+ios_set_text_size(udid, size: "largest")
+```
+
+Use it to check that a layout survives large text. Both tools reply with the size read back
+from the device.
 
 ## Put it back
 
@@ -148,5 +158,6 @@ State you set is state the next run inherits. Before `device_release`:
 
 - `device_clear_location`
 - `device_clear_app_locale`, or set the language back
+- `ios_appearance` or `cmd uimode night`, and the text size, back to what they were
 - delete fixture files you pushed
 - `device_clear_app_data` if you left the app logged in

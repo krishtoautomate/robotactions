@@ -243,11 +243,28 @@ test_suite_create(name, description, parentSuiteId)      → id, displayId (S001
 test_suite_add_item(...)
 test_suite_list()
 test_suite_run(suiteId, udid, name)                      → runId, runs in background
+test_suite_run(suiteId, udids: [...])                    spread the tests over several phones
+test_suite_run(suiteId, browser: "chrome", parallel: 2)  browser suites
 test_suite_run_status(runId)                             progress + rollup report
+test_suite_run_abort(runId)                              stop a run; finished results are kept
 ```
 
 Suites nest via `parentSuiteId`. A run executes every test in the suite, its plans, and
-one level of child suites **sequentially** on one device.
+one level of child suites. On one phone they run one after the other. With `udids`, each test
+runs once, on a phone of its own platform.
+
+Run a suite on a schedule:
+
+```
+test_suite_schedule_create(suiteId, name: "Nightly", cronExpr: "0 2 * * *",
+                           timezone: "America/Toronto", phones: ["auto"], alertAfter: 2)
+test_suite_schedule_list(suiteId)
+test_suite_schedule_update(scheduleId, paused: true)     pause; false resumes
+test_suite_schedule_delete(scheduleId)
+```
+
+`phones: ["auto"]` uses any free phone. The time is read in `timezone`, which is UTC when you
+leave it out.
 
 Push results outward:
 
